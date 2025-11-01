@@ -37,6 +37,7 @@ TEMP_FILE_GZ="${TEMP_FILE}.gz"
 KEEP_BACKUPS="${KEEP_BACKUPS:-7}"
 DB_TEMP_NAME="db_sync_tool.sql"
 WORDPRESS_DIR="./wordpress"
+THEME_SLUGS="${PROD_THEME_SLUGS:-${PROD_THEME_SLUG:-}}"
 
 # Create backup directory if it doesn't exist
 mkdir -p "${BACKUP_DIR}"
@@ -103,8 +104,8 @@ fi
 print_info "Source URL: ${SOURCE_SITE}"
 print_info "Destination URL: ${DESTINATION_SITE}"
 
-# Step 1: Sync plugins from production
-print_message "Step 1/9: Syncing plugins from production..."
+# Step 1: Sync plugins and theme from production
+print_message "Step 1/9: Syncing plugins and theme from production..."
 
 # Create temporary directory for rsync
 TEMP_PLUGINS_DIR="${BACKUP_DIR}/temp_plugins"
@@ -129,6 +130,44 @@ print_info "Cleaning up temporary directory"
 rm -rf "${TEMP_PLUGINS_DIR}"
 
 print_message "Plugins synced successfully"
+
+if [ -n "$THEME_SLUGS" ]; then
+    for theme_slug in $THEME_SLUGS; do
+        print_message "Checking theme '${theme_slug}' status..."
+
+        if docker compose exec -T wordpress test -d "/var/www/html/wp-content/themes/${theme_slug}"; then
+            print_info "Theme directory already exists; skipping remote sync to avoid overwriting local changes"
+        else
+            print_message "Theme '${theme_slug}' not found locally; pulling from production..."
+
+            TEMP_THEME_DIR="${BACKUP_DIR}/temp_theme_${theme_slug}"
+            rm -rf "${TEMP_THEME_DIR}"
+            mkdir -p "${TEMP_THEME_DIR}"
+
+            print_info "Downloading theme from production to temporary directory"
+            rsync -avz --delete \
+                -e "${SSH_CMD}" \
+                "${PROD_SERVER}:${PROD_PATH}/wp-content/themes/${theme_slug}/" \
+                "${TEMP_THEME_DIR}/"
+
+            print_info "Preparing theme directory in container"
+            docker compose exec -T wordpress mkdir -p "/var/www/html/wp-content/themes/${theme_slug}"
+
+            print_info "Copying theme into container with proper permissions"
+            docker compose cp "${TEMP_THEME_DIR}/." "wordpress:/var/www/html/wp-content/themes/${theme_slug}"
+
+            print_info "Fixing file permissions in container"
+            docker compose exec -T wordpress chown -R www-data:www-data "/var/www/html/wp-content/themes/${theme_slug}"
+
+            print_info "Cleaning up temporary directory"
+            rm -rf "${TEMP_THEME_DIR}"
+
+            print_message "Theme '${theme_slug}' synced successfully"
+        fi
+    done
+else
+    print_warning "PROD_THEME_SLUGS not set; skipping theme sync"
+fi
 
 # Step 2: Export database from production
 print_message "Step 2/9: Exporting database from production server..."
