@@ -237,7 +237,7 @@ print_info "Set 'Discourage search engines from indexing this site'"
 # Step 7: Update admin email
 print_message "Step 7/9: Updating admin email..."
 
-LOCAL_ADMIN_EMAIL="${LOCAL_ADMIN_EMAIL:-dev.am@mtc.co.uk}"
+LOCAL_ADMIN_EMAIL="${LOCAL_ADMIN_EMAIL:-dev@example.com}"
 docker compose exec -T wordpress wp --allow-root option update new_admin_email "${LOCAL_ADMIN_EMAIL}" 2>/dev/null || true
 docker compose exec -T wordpress wp --allow-root option update admin_email "${LOCAL_ADMIN_EMAIL}" 2>/dev/null
 print_info "Admin email updated to ${LOCAL_ADMIN_EMAIL}"

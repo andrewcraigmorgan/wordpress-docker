@@ -49,7 +49,7 @@ docker compose up -d
 ### Step 5: URL Replacement
 - **Search-Replace**: Runs `wp search-replace --all-tables` (handles all content including Elementor)
 - **Core Options**: Updates `siteurl` and `home` options
-- Converts production URLs to local URLs (e.g., https://edinburghchamber.co.uk → http://localhost:8080)
+- Converts production URLs to local URLs (e.g., https://example.com → http://localhost:8080)
 - Skips `guid` column to preserve post GUIDs
 
 ### Step 6: Search Engine Blocking
@@ -58,7 +58,7 @@ docker compose up -d
 - Equivalent to checking "Discourage search engines" in WordPress settings
 
 ### Step 7: Admin Email Update
-- Updates `admin_email` to your local email (default: dev.am@mtc.co.uk)
+- Updates `admin_email` to your local email (default: dev@example.com)
 - Updates `new_admin_email` as well
 - Prevents client emails from being sent from local environment
 
@@ -95,7 +95,7 @@ PROD_WP_HOME=https://yoursite.com
 
 # Local Settings
 WP_HOME=http://localhost:8080
-LOCAL_ADMIN_EMAIL=dev.am@mtc.co.uk
+LOCAL_ADMIN_EMAIL=dev@example.com
 
 # Backup Settings
 BACKUP_DIR=./backups
@@ -224,7 +224,7 @@ require_once __DIR__ . '/wp-load.php';
 update_option('enable_notifications', false);
 
 // Example: Modify user permissions
-$user = get_user_by('email', 'dev.am@mtc.co.uk');
+$user = get_user_by('email', 'dev@example.com');
 if ($user) {
     $user->set_role('administrator');
 }

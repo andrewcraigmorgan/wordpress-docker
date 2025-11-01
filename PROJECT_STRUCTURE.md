@@ -136,7 +136,7 @@ DB_NAME=wordpress              # Database name
 DB_USER=wordpress              # Database user
 DB_PASSWORD=wordpress          # Database password
 DB_ROOT_PASSWORD=rootpassword  # MySQL root password
-DB_PREFIX=mtc_                 # Table prefix
+DB_PREFIX=wp_                  # Table prefix
 ```
 
 ### Production Server
@@ -146,7 +146,7 @@ PROD_SERVER=user@server.com    # SSH connection
 PROD_PATH=/var/www/html        # WordPress directory
 PROD_DB_NAME=wordpress_prod    # Production DB name
 PROD_DB_USER=wordpress_user    # Production DB user
-PROD_DB_PASSWORD=changeme      # Production DB password
+PROD_DB_PASSWORD=change_me     # Production DB password
 PROD_WP_HOME=https://site.com  # Production URL
 ```
 

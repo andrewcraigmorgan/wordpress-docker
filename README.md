@@ -153,10 +153,10 @@ PROD_SERVER=user@production-server.com
 PROD_DB_HOST=localhost
 PROD_DB_NAME=wordpress_prod
 PROD_DB_USER=wordpress_prod
-PROD_DB_PASSWORD=changeme
+PROD_DB_PASSWORD=change_me
 PROD_SSH_KEY=~/.ssh/id_rsa
 PROD_WP_HOME=https://yourproductionsite.com
-LOCAL_ADMIN_EMAIL=dev.am@mtc.co.uk
+LOCAL_ADMIN_EMAIL=dev@example.com
 ```
 
 ### SSH Setup for Production Access
